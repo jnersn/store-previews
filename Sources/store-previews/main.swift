@@ -180,7 +180,7 @@ func relativePath(from base: URL, to target: URL) -> String {
 
 func runPresets() {
     for preset in Preset.all {
-        let name = preset.name.padding(toLength: 15, withPad: " ", startingAt: 0)
+        let name = preset.name.padding(toLength: 16, withPad: " ", startingAt: 0)
         print("\(name) \(preset.width)x\(preset.height)  \(preset.layout.rawValue)")
     }
 }

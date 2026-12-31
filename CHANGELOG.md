@@ -2,6 +2,11 @@
 
 The project uses semantic versioning. Before 1.0.0, a minor version may change the command line interface, the config format or the `StorePreviewKit` API.
 
+## Unreleased
+
+- iPhone Duo: the presets and layouts `iphone-duo-outer` (closed, 1398 × 2034) and `iphone-duo-inner` (open, landscape, 2853 × 2007). `init` recognizes screenshot folders with those names.
+- `StorePreviewKit`: `Layout` has the new cases `iphoneDuoOuter` and `iphoneDuoInner`, so a `switch` over it needs them.
+
 ## 0.2.0
 
 - `store-previews render --background <hex>` and `--text-color <hex>` override the config's colors for one run.

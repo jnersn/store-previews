@@ -1,8 +1,8 @@
 import Foundation
 
 extension ProjectConfig {
-    /// Builds a starter config from a screenshot folder. Each `mac`, `iphone` or
-    /// `ipad` subfolder becomes a target with that layout's default preset; loose
+    /// Builds a starter config from a screenshot folder. Each subfolder named
+    /// after a layout (`mac`, `iphone`, `ipad` and so on) becomes a target with that layout's default preset; loose
     /// images in the root become a `fallback` preset target. Other subfolders that
     /// hold layout folders (`en/iphone`, `fi/iphone`) become `locales`, in name
     /// order. Screens are the union of file names, titled from their file names.
