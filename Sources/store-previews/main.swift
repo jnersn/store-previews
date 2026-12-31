@@ -16,7 +16,7 @@ render     Renders every target x locale x screen in the config. Output goes to
            files in the folders being written, --dry-run only lists the jobs.
            --background / --text-color / --gradient override every style in the config.
 init       Writes a starter config next to the screenshots folder (default
-           <folder>/../store-previews.json) with one target per mac/iphone/ipad
+           <folder>/../store-previews.json) with one target per layout
            subfolder and titles taken from the file names.
 presets    Lists the output size presets.
 
