@@ -237,7 +237,12 @@ The library uses AppKit, so it runs on macOS only.
 swift build
 swift test                          # includes ReadmeTests
 Scripts/check-readme-library.sh     # compiles the library example above
+swiftlint
 ```
+
+Run `swiftlint` without `--config`, which ignores the config in `Tests`. An error
+fails the Lint workflow. `.swiftlint-base.yml` and `Tests/.swiftlint.yml` are
+shared copies and are not edited here.
 
 `ReadmeTests` keeps this README honest: it runs every `store-previews` command
 shown in the quick start and flag examples, validates the example config, and

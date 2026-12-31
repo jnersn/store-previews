@@ -1,6 +1,6 @@
 import AppKit
-import XCTest
 @testable import StorePreviewKit
+import XCTest
 
 /// Checks that README.md matches the tool: the shell commands it shows run and
 /// do what it says, the example config is valid, and the tables list what the

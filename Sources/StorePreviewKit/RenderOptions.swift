@@ -12,7 +12,7 @@ public enum Layout: String, Codable, CaseIterable {
     /// The layout names for messages: "mac, iphone, ... or ipad".
     public static var nameList: String {
         let names = allCases.map(\.rawValue)
-        return names.dropLast().joined(separator: ", ") + " or " + names.last!
+        return names.dropLast().joined(separator: ", ") + " or " + names.suffix(1).joined()
     }
 }
 
@@ -23,35 +23,41 @@ public struct Preset: Equatable {
     public let layout: Layout
     public let aliases: [String]
 
-    public static let all: [Preset] = [
-        Preset(name: "mac-16", width: 2880, height: 1800, layout: .mac, aliases: ["macbook-16"]),
-        Preset(name: "mac-13", width: 2560, height: 1600, layout: .mac, aliases: ["macbook-13"]),
-        Preset(name: "iphone-6.9", width: 1290, height: 2796, layout: .iphone, aliases: ["iphone-69"]),
-        Preset(name: "iphone-6.9-lg", width: 1320, height: 2868, layout: .iphone, aliases: ["iphone-69-lg"]),
-        Preset(name: "iphone-6.3", width: 1179, height: 2556, layout: .iphone, aliases: ["iphone-63"]),
-        Preset(name: "iphone-6.5", width: 1284, height: 2778, layout: .iphone, aliases: ["iphone-65"]),
-        Preset(name: "iphone-duo-outer", width: 1398, height: 2034, layout: .iphoneDuoOuter, aliases: []),
-        Preset(name: "iphone-duo-inner", width: 2853, height: 2007, layout: .iphoneDuoInner, aliases: []),
-        Preset(name: "ipad-13", width: 2048, height: 2732, layout: .ipad,
-               aliases: ["ipad-129", "ipad-12.9", "ipad-portrait"]),
-        Preset(name: "ipad-13-land", width: 2732, height: 2048, layout: .ipad,
-               aliases: ["ipad-129-land", "ipad-12.9-land", "ipad-landscape"]),
+    // The default preset of each layout.
+    private static let mac16 = Self(name: "mac-16", width: 2880, height: 1800, layout: .mac, aliases: ["macbook-16"])
+    private static let iphone69 = Self(name: "iphone-6.9", width: 1290, height: 2796, layout: .iphone, aliases: ["iphone-69"])
+    private static let iphoneDuoOuter = Self(name: "iphone-duo-outer", width: 1398, height: 2034, layout: .iphoneDuoOuter, aliases: [])
+    private static let iphoneDuoInner = Self(name: "iphone-duo-inner", width: 2853, height: 2007, layout: .iphoneDuoInner, aliases: [])
+    private static let ipad13 = Self(name: "ipad-13", width: 2048, height: 2732, layout: .ipad, aliases: ["ipad-129", "ipad-12.9", "ipad-portrait"])
+
+    public static let all: [Self] = [
+        mac16,
+        Self(name: "mac-13", width: 2560, height: 1600, layout: .mac, aliases: ["macbook-13"]),
+        iphone69,
+        Self(name: "iphone-6.9-lg", width: 1320, height: 2868, layout: .iphone, aliases: ["iphone-69-lg"]),
+        Self(name: "iphone-6.3", width: 1179, height: 2556, layout: .iphone, aliases: ["iphone-63"]),
+        Self(name: "iphone-6.5", width: 1284, height: 2778, layout: .iphone, aliases: ["iphone-65"]),
+        iphoneDuoOuter,
+        iphoneDuoInner,
+        ipad13,
+        Self(name: "ipad-13-land", width: 2732, height: 2048, layout: .ipad,
+             aliases: ["ipad-129-land", "ipad-12.9-land", "ipad-landscape"])
     ]
 
     /// Looks up a preset by name, alias or its `WxH` size.
-    public static func named(_ name: String) -> Preset? {
+    public static func named(_ name: String) -> Self? {
         let key = name.lowercased()
         return all.first { $0.name == key || $0.aliases.contains(key) || "\($0.width)x\($0.height)" == key }
     }
 
     /// The preset `init` uses for screenshots in a folder named after a layout.
-    public static func defaultPreset(for layout: Layout) -> Preset {
+    public static func defaultPreset(for layout: Layout) -> Self {
         switch layout {
-        case .mac: return named("mac-16")!
-        case .iphone: return named("iphone-6.9")!
-        case .iphoneDuoOuter: return named("iphone-duo-outer")!
-        case .iphoneDuoInner: return named("iphone-duo-inner")!
-        case .ipad: return named("ipad-13")!
+        case .mac: return mac16
+        case .iphone: return iphone69
+        case .iphoneDuoOuter: return iphoneDuoOuter
+        case .iphoneDuoInner: return iphoneDuoInner
+        case .ipad: return ipad13
         }
     }
 }
