@@ -245,13 +245,15 @@ func drawMacPreview(screenshot: NSImage, options: RenderOptions, context cg: CGC
 
     if hasTitle {
         let font = resolveFont(name: options.fontName, size: titleFontSize, weight: .bold)
-        titleBlock = makeTextBlock(text: options.title, font: font, color: options.textColor, maxWidth: textMaxWidth)
-        totalTextHeight += titleBlock!.boundingSize.height
+        let block = makeTextBlock(text: options.title, font: font, color: options.textColor, maxWidth: textMaxWidth)
+        totalTextHeight += block.boundingSize.height
+        titleBlock = block
     }
     if hasSubtitle {
         let font = resolveFont(name: options.fontName, size: subtitleFontSize, weight: .medium)
-        subtitleBlock = makeTextBlock(text: options.subtitle, font: font, color: options.textColor.withAlphaComponent(0.8), maxWidth: textMaxWidth)
-        totalTextHeight += subtitleBlock!.boundingSize.height
+        let block = makeTextBlock(text: options.subtitle, font: font, color: options.textColor.withAlphaComponent(0.8), maxWidth: textMaxWidth)
+        totalTextHeight += block.boundingSize.height
+        subtitleBlock = block
         if hasTitle { totalTextHeight += textGap }
     }
 
@@ -483,13 +485,15 @@ func drawDevicePreview(
 
     if hasTitle {
         let font = resolveFont(name: options.fontName, size: titleFontSize, weight: .bold)
-        titleBlock = makeTextBlock(text: options.title, font: font, color: options.textColor, maxWidth: textMaxWidth)
-        totalTextHeight += titleBlock!.boundingSize.height
+        let block = makeTextBlock(text: options.title, font: font, color: options.textColor, maxWidth: textMaxWidth)
+        totalTextHeight += block.boundingSize.height
+        titleBlock = block
     }
     if hasSubtitle {
         let font = resolveFont(name: options.fontName, size: subtitleFontSize, weight: .medium)
-        subtitleBlock = makeTextBlock(text: options.subtitle, font: font, color: options.textColor.withAlphaComponent(0.82), maxWidth: textMaxWidth)
-        totalTextHeight += subtitleBlock!.boundingSize.height
+        let block = makeTextBlock(text: options.subtitle, font: font, color: options.textColor.withAlphaComponent(0.82), maxWidth: textMaxWidth)
+        totalTextHeight += block.boundingSize.height
+        subtitleBlock = block
         if hasTitle { totalTextHeight += textGap }
     }
 
@@ -502,7 +506,7 @@ func drawDevicePreview(
         if let ttl = titleBlock {
             let ttlRect = CGRect(
                 x: sidePadding,
-                y: textY + (subtitleBlock == nil ? 0 : subtitleBlock!.boundingSize.height + textGap),
+                y: textY + (subtitleBlock.map { $0.boundingSize.height + textGap } ?? 0),
                 width: textMaxWidth,
                 height: ttl.boundingSize.height
             )
@@ -554,17 +558,33 @@ func drawDevicePreview(
         )
     }
     cg.beginTransparencyLayer(auxiliaryInfo: nil)
+    drawDevice(
+        screenshot: screenshot,
+        context: cg,
+        outer: (outerRect, cornerRadius),
+        screen: (screenshotRect, screenCornerRadius)
+    )
+    cg.endTransparencyLayer()
+    cg.restoreGState()
+}
 
+/// The screenshot inside a black bezel with a thin edge.
+private func drawDevice(
+    screenshot: NSImage,
+    context cg: CGContext,
+    outer: (rect: CGRect, cornerRadius: CGFloat),
+    screen: (rect: CGRect, cornerRadius: CGFloat)
+) {
     let outerPath = CGPath(
-        roundedRect: outerRect,
-        cornerWidth: cornerRadius,
-        cornerHeight: cornerRadius,
+        roundedRect: outer.rect,
+        cornerWidth: outer.cornerRadius,
+        cornerHeight: outer.cornerRadius,
         transform: nil
     )
     let screenPath = CGPath(
-        roundedRect: screenshotRect,
-        cornerWidth: screenCornerRadius,
-        cornerHeight: screenCornerRadius,
+        roundedRect: screen.rect,
+        cornerWidth: screen.cornerRadius,
+        cornerHeight: screen.cornerRadius,
         transform: nil
     )
 
@@ -572,8 +592,8 @@ func drawDevicePreview(
     cg.addPath(outerPath)
     cg.clip()
     screenshot.draw(
-        in: screenshotRect,
-        from: NSRect(origin: .zero, size: screenshotSize),
+        in: screen.rect,
+        from: NSRect(origin: .zero, size: screenshot.size),
         operation: .sourceOver,
         fraction: 1.0
     )
@@ -590,7 +610,4 @@ func drawDevicePreview(
     cg.setStrokeColor(NSColor.black.withAlphaComponent(0.35).cgColor)
     cg.setLineWidth(1.5)
     cg.strokePath()
-
-    cg.endTransparencyLayer()
-    cg.restoreGState()
 }

@@ -38,37 +38,12 @@ extension ProjectConfig {
         styleOverride: StyleConfig? = nil,
         fileManager: FileManager = .default
     ) throws -> RenderPlan {
-        guard !targets.isEmpty else { throw ConfigError.noTargets }
-        guard !screens.isEmpty else { throw ConfigError.noScreens }
-
+        try checkNames()
         let screenshotsRoot = baseDirectory.appendingPathComponent(screenshots ?? "screenshots", isDirectory: true)
         let outputRoot = baseDirectory.appendingPathComponent(output ?? "previews", isDirectory: true)
 
-        var seenScreens = Set<String>()
-        for screen in screens {
-            let key = screenKey(screen.file)
-            guard seenScreens.insert(key).inserted else { throw ConfigError.duplicateScreen(screen.file) }
-        }
-
         let configLocales = locales ?? []
-        var seenLocales = Set<String>()
-        for locale in configLocales {
-            guard isSafeFolderName(locale) else { throw ConfigError.invalidFolderName(locale) }
-            guard seenLocales.insert(locale).inserted else { throw ConfigError.duplicateLocale(locale) }
-        }
-
-        var resolved = try targets.map {
-            try resolve($0, screenshotsRoot: screenshotsRoot, locales: configLocales, fileManager: fileManager)
-        }
-        var seenTargets = Set<String>()
-        for target in resolved {
-            guard isSafeFolderName(target.name) else { throw ConfigError.invalidFolderName(target.name) }
-            guard seenTargets.insert(target.name).inserted else { throw ConfigError.duplicateTarget(target.name) }
-        }
-        if let onlyTarget {
-            resolved = resolved.filter { $0.name == onlyTarget }
-            guard !resolved.isEmpty else { throw ConfigError.unknownTarget(onlyTarget) }
-        }
+        let resolved = try resolveTargets(only: onlyTarget, screenshotsRoot: screenshotsRoot, fileManager: fileManager)
 
         let allLocales: [String?] = configLocales.isEmpty ? [nil] : configLocales.map { $0 }
         var runLocales = allLocales
@@ -77,17 +52,7 @@ extension ProjectConfig {
             runLocales = [onlyLocale]
         }
 
-        // Every folder screenshots are read from. Output must never land in one,
-        // or rendering (and --clean) would mix with or delete the originals.
-        var inputFolders = Set<String>()
-        for target in resolved {
-            for locale in [nil] + configLocales.map { Optional($0) } {
-                var folder = screenshotsRoot
-                if let locale { folder.appendPathComponent(locale, isDirectory: true) }
-                inputFolders.insert(canonicalPath(folder.appendingPathComponent(target.input, isDirectory: true)))
-            }
-        }
-
+        let inputFolders = inputFolders(of: resolved, screenshotsRoot: screenshotsRoot)
         var plan = RenderPlan()
         var warned = Set<String>()
         func warn(_ message: String) {
@@ -177,6 +142,54 @@ extension ProjectConfig {
         return plan
     }
 
+    /// Screens and locales must be there, usable and unique.
+    private func checkNames() throws {
+        guard !targets.isEmpty else { throw ConfigError.noTargets }
+        guard !screens.isEmpty else { throw ConfigError.noScreens }
+
+        var seenScreens = Set<String>()
+        for screen in screens {
+            let key = screenKey(screen.file)
+            guard seenScreens.insert(key).inserted else { throw ConfigError.duplicateScreen(screen.file) }
+        }
+
+        var seenLocales = Set<String>()
+        for locale in locales ?? [] {
+            guard isSafeFolderName(locale) else { throw ConfigError.invalidFolderName(locale) }
+            guard seenLocales.insert(locale).inserted else { throw ConfigError.duplicateLocale(locale) }
+        }
+    }
+
+    /// All targets are checked, also when only one is wanted.
+    private func resolveTargets(only onlyTarget: String?, screenshotsRoot: URL, fileManager: FileManager) throws -> [ResolvedTarget] {
+        let resolved = try targets.map {
+            try resolve($0, screenshotsRoot: screenshotsRoot, locales: locales ?? [], fileManager: fileManager)
+        }
+        var seenTargets = Set<String>()
+        for target in resolved {
+            guard isSafeFolderName(target.name) else { throw ConfigError.invalidFolderName(target.name) }
+            guard seenTargets.insert(target.name).inserted else { throw ConfigError.duplicateTarget(target.name) }
+        }
+        guard let onlyTarget else { return resolved }
+        let wanted = resolved.filter { $0.name == onlyTarget }
+        guard !wanted.isEmpty else { throw ConfigError.unknownTarget(onlyTarget) }
+        return wanted
+    }
+
+    /// Every folder screenshots are read from. Output must never land in one,
+    /// or rendering (and --clean) would mix with or delete the originals.
+    private func inputFolders(of targets: [ResolvedTarget], screenshotsRoot: URL) -> Set<String> {
+        var folders = Set<String>()
+        for target in targets {
+            for locale in [nil] + (locales ?? []).map({ Optional($0) }) {
+                var folder = screenshotsRoot
+                if let locale { folder.appendPathComponent(locale, isDirectory: true) }
+                folders.insert(canonicalPath(folder.appendingPathComponent(target.input, isDirectory: true)))
+            }
+        }
+        return folders
+    }
+
     func resolve(
         _ target: TargetConfig,
         screenshotsRoot: URL,
@@ -234,11 +247,11 @@ extension ProjectConfig {
 }
 
 func renderOptions(style: StyleConfig, target: ResolvedTarget, title: String, subtitle: String) throws -> RenderOptions {
-    let backgroundHex = style.background ?? StyleConfig.defaults.background!
-    let textHex = style.textColor ?? StyleConfig.defaults.textColor!
+    let backgroundHex = style.background ?? StyleConfig.defaultBackground
+    let textHex = style.textColor ?? StyleConfig.defaultTextColor
     guard let background = parseHexColor(backgroundHex) else { throw ConfigError.invalidColor(backgroundHex) }
     guard let text = parseHexColor(textHex) else { throw ConfigError.invalidColor(textHex) }
-    let gradient = style.gradient ?? StyleConfig.defaults.gradient!
+    let gradient = style.gradient ?? StyleConfig.defaultGradient
     guard (0...1).contains(gradient) else { throw ConfigError.invalidGradient(gradient) }
     return RenderOptions(
         width: target.width,

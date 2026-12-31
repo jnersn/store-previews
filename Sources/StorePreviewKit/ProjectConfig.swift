@@ -35,9 +35,9 @@ public struct StyleConfig: Codable, Equatable {
     }
 
     /// Returns `self` with unset fields taken from `base`.
-    public func over(_ base: StyleConfig?) -> StyleConfig {
+    public func over(_ base: Self?) -> Self {
         guard let base else { return self }
-        return StyleConfig(
+        return Self(
             background: background ?? base.background,
             textColor: textColor ?? base.textColor,
             fontName: fontName ?? base.fontName,
@@ -49,7 +49,10 @@ public struct StyleConfig: Codable, Equatable {
         )
     }
 
-    public static let defaults = StyleConfig(background: "#1C1C1E", textColor: "#FFFFFF", shadow: true, gradient: 0.3)
+    static let defaultBackground = "#1C1C1E"
+    static let defaultTextColor = "#FFFFFF"
+    static let defaultGradient = 0.3
+    public static let defaults = Self(background: defaultBackground, textColor: defaultTextColor, shadow: true, gradient: defaultGradient)
 }
 
 public struct CaptionConfig: Codable, Equatable {
@@ -146,10 +149,10 @@ public struct ProjectConfig: Codable, Equatable {
         self.screens = screens
     }
 
-    public static func load(from url: URL) throws -> ProjectConfig {
+    public static func load(from url: URL) throws -> Self {
         let data = try Data(contentsOf: url)
         do {
-            return try JSONDecoder().decode(ProjectConfig.self, from: data)
+            return try JSONDecoder().decode(Self.self, from: data)
         } catch let error as DecodingError {
             throw ConfigError.invalidJSON(describe(error))
         }

@@ -34,6 +34,7 @@ struct FlagsConfig {
     var options: RenderOptions
 }
 
+// swiftlint:disable:next cyclomatic_complexity - one case per flag
 func parseFlagArgs(_ args: [String]) throws -> FlagsConfig? {
     var input: String?
     var output: String?

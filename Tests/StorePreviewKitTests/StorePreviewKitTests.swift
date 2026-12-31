@@ -1,6 +1,6 @@
 import AppKit
-import XCTest
 @testable import StorePreviewKit
+import XCTest
 
 final class StorePreviewKitTests: XCTestCase {
     private var root: URL!
@@ -92,12 +92,12 @@ final class StorePreviewKitTests: XCTestCase {
             style: StyleConfig(background: "#202020"),
             targets: [
                 TargetConfig(preset: "iphone-6.9"),
-                TargetConfig(preset: "ipad-13", style: StyleConfig(background: "#F4F4F6")),
+                TargetConfig(preset: "ipad-13", style: StyleConfig(background: "#F4F4F6"))
             ],
             screens: [
                 ScreenConfig(file: "First", title: "Hello", subtitle: "Sub",
                              localized: ["fi": CaptionConfig(title: "Hei")]),
-                ScreenConfig(file: "second.png", title: "Two"),
+                ScreenConfig(file: "second.png", title: "Two")
             ]
         )
         let plan = try config.plan(baseDirectory: root)
@@ -106,7 +106,7 @@ final class StorePreviewKitTests: XCTestCase {
         XCTAssertEqual(names, [
             "en/iphone-6.9/01_First.png", "en/iphone-6.9/02_second.png",
             "fi/iphone-6.9/01_First.png", "fi/iphone-6.9/02_second.png",
-            "en/ipad-13/01_First.png", "fi/ipad-13/01_First.png",
+            "en/ipad-13/01_First.png", "fi/ipad-13/01_First.png"
         ])
 
         let fiFirst = plan.jobs[2]
