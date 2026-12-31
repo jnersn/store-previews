@@ -16,7 +16,7 @@ render     Renders every target x locale x screen in the config. Output goes to
            files in the folders being written, --dry-run only lists the jobs.
            --background / --text-color / --gradient override every style in the config.
 init       Writes a starter config next to the screenshots folder (default
-           <folder>/../store-previews.json) with one target per mac/iphone/ipad
+           <folder>/../store-previews.json) with one target per layout
            subfolder and titles taken from the file names.
 presets    Lists the output size presets.
 
@@ -180,7 +180,7 @@ func relativePath(from base: URL, to target: URL) -> String {
 
 func runPresets() {
     for preset in Preset.all {
-        let name = preset.name.padding(toLength: 15, withPad: " ", startingAt: 0)
+        let name = preset.name.padding(toLength: 16, withPad: " ", startingAt: 0)
         print("\(name) \(preset.width)x\(preset.height)  \(preset.layout.rawValue)")
     }
 }

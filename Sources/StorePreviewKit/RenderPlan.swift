@@ -198,7 +198,7 @@ extension ProjectConfig {
                 throw ConfigError.invalidTarget("size '\(sizeText)' must be WxH, e.g. 2880x1800")
             }
             guard let targetLayout = target.layout else {
-                throw ConfigError.invalidTarget("size '\(sizeText)' needs a layout (mac, iphone or ipad)")
+                throw ConfigError.invalidTarget("size '\(sizeText)' needs a layout (\(Layout.nameList))")
             }
             width = size.width
             height = size.height

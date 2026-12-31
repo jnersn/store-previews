@@ -42,7 +42,8 @@ If `swift` can't find the macOS SDK or XCTest, point it at Xcode:
 ## Quick start
 
 1. Put your screenshots in a folder with one subfolder per layout: `mac`,
-   `iphone` and/or `ipad`. Use the same file name for the same screen in every
+   `iphone` and/or `ipad` (and `iphone-duo-outer` and `iphone-duo-inner` for
+   iPhone Duo closed and open). Use the same file name for the same screen in every
    subfolder.
 
    ```
@@ -115,6 +116,8 @@ order; move the language of your default captions to the front.
 | `iphone-6.9-lg` | 1320 × 2868 | iphone |
 | `iphone-6.5` | 1284 × 2778 | iphone |
 | `iphone-6.3` | 1179 × 2556 | iphone |
+| `iphone-duo-outer` | 1398 × 2034 | iphone-duo-outer |
+| `iphone-duo-inner` | 2853 × 2007 | iphone-duo-inner |
 | `ipad-13` | 2048 × 2732 | ipad |
 | `ipad-13-land` | 2732 × 2048 | ipad |
 
@@ -158,7 +161,7 @@ Paths are relative to the config file. JSON strings use `\n` for a line break.
 | `locales` | Optional. Each locale renders to `<output>/<locale>/<target>/`. The default captions are in the first locale; the others are translated with `localized`. A screenshot in `<screenshots>/<locale>/<input>/` is used before the shared one, for localized UI; the shared folder can be left out entirely |
 | `style` | Project-wide style (see below) |
 | `targets[].preset` | Output size and layout (see [Presets](#presets)) |
-| `targets[].size` + `layout` | Custom `WxH` size instead of a preset; `layout` is `mac`, `iphone` or `ipad` |
+| `targets[].size` + `layout` | Custom `WxH` size instead of a preset; `layout` is `mac`, `iphone`, `iphone-duo-outer`, `iphone-duo-inner` or `ipad` |
 | `targets[].input` | Screenshot subfolder. Default: the layout name if that folder exists, else the root |
 | `targets[].name` | Output folder name. Default: the preset name or size |
 | `screens[]` | The screens, in App Store order |
@@ -176,7 +179,7 @@ background looks best around `0.1`). A screen's `style` overrides its target's, 
 overrides the project's, which overrides the defaults: `#1C1C1E` background,
 white text, the rounded system font, automatic sizes, shadow on, gradient `0.3`.
 
-On iPhone and iPad targets a title without `\n` breaks after its third word;
+On iPhone, iPhone Duo and iPad targets a title without `\n` breaks after its third word;
 add your own `\n` to break it elsewhere. Target names and locales become folder
 names, so they can't contain `/`.
 

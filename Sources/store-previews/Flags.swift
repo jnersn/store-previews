@@ -20,7 +20,7 @@ Options:
   --font-size <pt>            Title font size in points (default: auto)
   --preset <name>             Output preset (default: mac-16; see `store-previews presets`)
   --size <WxH>                Canvas size in pixels (default: 2880x1800)
-  --layout <mac|iphone|ipad>  Layout style (default: mac)
+  --layout <name>             mac, iphone, iphone-duo-outer, iphone-duo-inner or ipad (default: mac)
   --corner-radius <px>        Screenshot/device corner radius (default: auto)
   --padding <px>              Side padding in pixels (default: auto)
   --no-shadow                 Disable drop shadow
@@ -85,7 +85,7 @@ func parseFlagArgs(_ args: [String]) throws -> FlagsConfig? {
             width = size.width; height = size.height
         case "--layout":
             guard let parsedLayout = Layout(rawValue: try value(arg).lowercased()) else {
-                throw CLIError("Invalid layout. Use mac, iphone, or ipad")
+                throw CLIError("Invalid layout. Use \(Layout.nameList)")
             }
             layout = parsedLayout
         case "--corner-radius": cornerRadius = try number(arg)

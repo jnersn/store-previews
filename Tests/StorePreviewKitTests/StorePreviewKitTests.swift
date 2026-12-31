@@ -167,7 +167,7 @@ final class StorePreviewKitTests: XCTestCase {
                                            screens: [ScreenConfig(file: "a.png"), ScreenConfig(file: "A")])),
                        .duplicateScreen("A"))
         XCTAssertEqual(error(ProjectConfig(targets: [TargetConfig(size: "100x200")], screens: screens)),
-                       .invalidTarget("size '100x200' needs a layout (mac, iphone or ipad)"))
+                       .invalidTarget("size '100x200' needs a layout (mac, iphone, iphone-duo-outer, iphone-duo-inner or ipad)"))
         XCTAssertEqual(error(ProjectConfig(locales: ["fi", "fi"], targets: [TargetConfig(preset: "mac-16")],
                                            screens: screens)), .duplicateLocale("fi"))
         XCTAssertEqual(error(ProjectConfig(targets: [TargetConfig(preset: "mac-16", name: "../x")], screens: screens)),
@@ -201,10 +201,26 @@ final class StorePreviewKitTests: XCTestCase {
         XCTAssertEqual(decoded, config)
     }
 
+    func testScaffoldAndPlanUseIPhoneDuoFolders() throws {
+        try writeImage("shots/iphone/a.png")
+        try writeImage("shots/iphone-duo-outer/a.png")
+        try writeImage("shots/iphone-duo-inner/a.png")
+
+        let config = ProjectConfig.scaffold(screenshotsRoot: root.appendingPathComponent("shots"), relativePath: "shots")
+        XCTAssertEqual(config.targets.map(\.preset), ["iphone-6.9", "iphone-duo-outer", "iphone-duo-inner"])
+
+        let jobs = try config.plan(baseDirectory: root).jobs
+        XCTAssertEqual(jobs.map(\.options.layout), [.iphone, .iphoneDuoOuter, .iphoneDuoInner])
+        XCTAssertEqual(jobs.map { $0.screenshot.deletingLastPathComponent().lastPathComponent },
+                       ["iphone", "iphone-duo-outer", "iphone-duo-inner"])
+    }
+
     func testRenderProducesRequestedSize() throws {
         try writeImage("shot.png", width: 300, height: 600)
         let image = try XCTUnwrap(NSImage(contentsOf: root.appendingPathComponent("shot.png")))
-        for (width, height, layout) in [(400, 250, Layout.mac), (200, 400, .iphone)] {
+        for (width, height, layout) in [
+            (400, 250, Layout.mac), (200, 400, .iphone), (140, 203, .iphoneDuoOuter), (285, 200, .iphoneDuoInner)
+        ] {
             let options = RenderOptions(
                 width: width, height: height, layout: layout, title: "Title", subtitle: "Sub",
                 backgroundColor: parseHexColor("#1C1C1E")!, textColor: .white

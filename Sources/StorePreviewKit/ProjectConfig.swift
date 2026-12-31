@@ -92,7 +92,7 @@ public struct TargetConfig: Codable, Equatable {
     public var size: String?
     public var layout: Layout?
     /// Screenshot folder relative to the project's `screenshots` folder.
-    /// Defaults to the layout name (`mac`, `iphone`, `ipad`) when that folder exists.
+    /// Defaults to the layout name (such as `iphone`) when that folder exists.
     public var input: String?
     /// Output folder name. Defaults to the preset name or the size.
     public var name: String?

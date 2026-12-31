@@ -197,6 +197,10 @@ public func renderPreview(screenshot: NSImage, options: RenderOptions) throws ->
         drawMacPreview(screenshot: screenshot, options: options, context: cg, canvasSize: CGSize(width: cw, height: ch))
     case .iphone:
         drawIPhonePreview(screenshot: screenshot, options: options, context: cg, canvasSize: CGSize(width: cw, height: ch))
+    case .iphoneDuoOuter:
+        drawIPhoneDuoOuterPreview(screenshot: screenshot, options: options, context: cg, canvasSize: CGSize(width: cw, height: ch))
+    case .iphoneDuoInner:
+        drawIPhoneDuoInnerPreview(screenshot: screenshot, options: options, context: cg, canvasSize: CGSize(width: cw, height: ch))
     case .ipad:
         drawIPadPreview(screenshot: screenshot, options: options, context: cg, canvasSize: CGSize(width: cw, height: ch))
     }
@@ -361,6 +365,54 @@ func drawIPhonePreview(screenshot: NSImage, options: RenderOptions, context cg: 
             shadowOffset: CGSize(width: 0, height: -8),
             shadowBlur: 34,
             shadowOpacity: 0.32
+        )
+    )
+}
+
+// The corner radii are relative to the canvas width, but the device is narrower than the canvas
+// beside a caption: these two are set for the device as it comes out under a two-line title.
+func drawIPhoneDuoOuterPreview(screenshot: NSImage, options: RenderOptions, context cg: CGContext, canvasSize: CGSize) {
+    drawDevicePreview(
+        screenshot: screenshot,
+        options: options,
+        context: cg,
+        canvasSize: canvasSize,
+        style: DevicePreviewStyle(
+            sidePaddingRatio: 0.05,
+            titleFontRatio: 0.045,
+            subtitleFontRatio: 0.48,
+            textGapRatio: 0.009,
+            titleTopMarginRatio: 0.035,
+            screenshotGapRatio: 0.028,
+            bezelWidthRatio: 0.016,
+            cornerRadiusRatio: 0.09,
+            screenCornerBezelMultiplier: 0.75,
+            shadowOffset: CGSize(width: 0, height: -8),
+            shadowBlur: 34,
+            shadowOpacity: 0.32
+        )
+    )
+}
+
+func drawIPhoneDuoInnerPreview(screenshot: NSImage, options: RenderOptions, context cg: CGContext, canvasSize: CGSize) {
+    drawDevicePreview(
+        screenshot: screenshot,
+        options: options,
+        context: cg,
+        canvasSize: canvasSize,
+        style: DevicePreviewStyle(
+            sidePaddingRatio: 0.03,
+            titleFontRatio: 0.05,
+            subtitleFontRatio: 0.48,
+            textGapRatio: 0.009,
+            titleTopMarginRatio: 0.035,
+            screenshotGapRatio: 0.03,
+            bezelWidthRatio: 0.01,
+            cornerRadiusRatio: 0.045,
+            screenCornerBezelMultiplier: 0.75,
+            shadowOffset: CGSize(width: 0, height: -8),
+            shadowBlur: 34,
+            shadowOpacity: 0.3
         )
     )
 }
